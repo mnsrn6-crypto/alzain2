@@ -1,0 +1,69 @@
+# لوحة تعديل الموقع — Decap CMS
+# الحساب بيدخل بحساب جيت هب بتاعه (mnsrn6-crypto) وبعد التعديل الكوميت بيتعمل على فرع main
+# و Netlify بتبني الموقع تلقائيًا.
+backend:
+  name: github
+  repo: mnsrn6-crypto/alzain2
+  branch: main
+  base_url: https://api.netlify.com
+  auth_endpoint: auth
+
+# للتجربة على الجهاز بس (npx decap-server) — مش بتشتغل على الموقع المنشور
+local_backend: true
+
+locale: ar
+media_folder: "images/uploads"
+public_folder: "/images/uploads"
+
+collections:
+  - name: site
+    label: "الموقع"
+    delete: false
+    files:
+      - name: site
+        label: "بيانات الموقع"
+        file: "content/site.json"
+        format: json
+        fields:
+          - { label: "اسم النشاط", name: brand, widget: string, hint: "الاسم اللي بيظهر في أول الصفحة وفي نتائج جوجل" }
+          - { label: "شريط الخبرة", name: badge, widget: string, hint: "مثال: خبرة أكثر من 25 عامًا" }
+          - { label: "العنوان الرئيسي — السطر الأول", name: hero_title, widget: string }
+          - { label: "العنوان الرئيسي — السطر الذهبي", name: hero_title_accent, widget: string }
+          - { label: "الوصف تحت العنوان", name: tagline, widget: text }
+          - { label: "العنوان (المكان)", name: address, widget: string }
+          - { label: "رقم التليفون للعرض", name: phone_display, widget: string, hint: "زي ما بيتكتب: 01140507493" }
+          - { label: "رقم التليفون الدولي", name: phone_intl, widget: string, hint: "بعلامة الدولة: +201140507493" }
+          - { label: "رقم الواتساب", name: whatsapp, widget: string, hint: "أرقام بس بمفتاح الدولة: 201140507493" }
+          - { label: "صورة خلفية أول الصفحة", name: hero_image, widget: image, required: false }
+          - label: "لماذا الزين؟"
+            name: stats
+            widget: list
+            summary: "{{fields.value}} — {{fields.label}}"
+            fields:
+              - { label: "الرقم أو الكلمة", name: value, widget: string }
+              - { label: "التوضيح", name: label, widget: string }
+            default: []
+          - label: "الخدمات"
+            name: services
+            widget: list
+            field: { label: "الخدمة", name: service, widget: string }
+            default: []
+          - label: "الأعمال والصور"
+            name: works
+            widget: list
+            summary: "{{fields.caption}}"
+            fields:
+              - { label: "الصورة", name: image, widget: image }
+              - { label: "الوصف تحت الصورة", name: caption, widget: string }
+              - { label: "نص بديل للصورة (لبحث جوجل)", name: alt, widget: string, required: false }
+            default: []
+          - { label: "عنوان قسم التواصل", name: contact_title, widget: string }
+          - { label: "سطر تحت عنوان التواصل", name: contact_lead, widget: string }
+          - label: "إعدادات البحث والمشاركة"
+            name: seo
+            widget: object
+            fields:
+              - { label: "عنوان الصفحة في جوجل", name: title, widget: string }
+              - { label: "وصف الصفحة في جوجل", name: description, widget: text }
+              - { label: "رابط الموقع", name: url, widget: string }
+              - { label: "صورة المشاركة", name: og_image, widget: image, required: false }
