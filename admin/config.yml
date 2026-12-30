@@ -4,7 +4,7 @@
 backend:
   name: github
   repo: mnsrn6-crypto/alzain2
-  branch: main
+  branch: cms-test
   base_url: https://api.netlify.com
   auth_endpoint: auth
 
