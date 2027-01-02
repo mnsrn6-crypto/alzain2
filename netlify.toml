@@ -7,18 +7,6 @@
 
 [functions]
  directory = "netlify/functions"
- node_bundler = "esbuild"
-
-# /api/add  ->  /.netlify/functions/add
-[[redirects]]
- from = "/api/add"
- to = "/.netlify/functions/add"
- status = 200
-
-[[redirects]]
- from = "/api/add/*"
- to = "/.netlify/functions/add/:splat"
- status = 200
 
 # صفحة الإضافة: /add و /add/  ->  /add/page.html
 [[redirects]]
