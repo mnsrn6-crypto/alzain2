@@ -69,7 +69,7 @@ h2::before{content:"";position:absolute;top:0;right:0;width:40px;height:2px;back
 figure{position:relative;margin:0;aspect-ratio:4/3;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
 figure img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
 figure:hover img{transform:scale(1.025)}
-figure.vid video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+figure.vid iframe{display:block;width:100%;height:100%;border:0;background:#000}
 figcaption{position:absolute;inset:auto 0 0 0;padding:30px 12px 11px;font-size:13.5px;font-weight:500;line-height:1.5;background:linear-gradient(transparent,rgba(6,11,20,.92))}
 .contact{border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#101B2B,#0C1524);padding:clamp(30px,4.6vw,50px) 22px;text-align:center}
 .contact h2{padding-top:0;margin:0 0 6px}
@@ -153,6 +153,7 @@ ${LOGO}
 <section aria-labelledby="why"><h2 id="why">${esc(site.why_title || 'لماذا الزين؟')}</h2><div class="grid stats">${stats}</div></section>
 <section aria-labelledby="svc"><h2 id="svc">${esc(site.services_title || 'خدماتنا')}</h2><div class="grid svc">${services}</div></section>
 <section aria-labelledby="works"><h2 id="works">${esc(site.works_title || 'أعمالنا')}</h2><div class="gal">${works}</div></section>
+<script>(function(){fetch("/api/gallery").then(function(r){return r.ok?r.json():null;}).then(function(d){if(!d||!d.items||!d.items.length)return;var g=document.querySelector(".gal");if(!g)return;d.items.slice().reverse().forEach(function(it){var f=document.createElement("figure");if(it.type==="video"&&it.youtubeId){f.className="vid";var ifr=document.createElement("iframe");ifr.src="https://www.youtube.com/embed/"+it.youtubeId;ifr.loading="lazy";ifr.allow="accelerometer;autoplay;clipboard-write;encrypted-media;picture-in-picture";ifr.allowFullscreen=true;f.appendChild(ifr);}else if(it.src){var im=document.createElement("img");im.loading="lazy";im.src=it.src;im.width=640;im.height=480;im.alt=it.caption||"";f.appendChild(im);}else{return;}var c=document.createElement("figcaption");c.textContent=it.caption||"";f.appendChild(c);g.insertBefore(f,g.firstChild);});}).catch(function(){});})();</script>
 <section aria-labelledby="contact"><div class="contact"><h2 id="contact">${esc(site.contact_title || 'تواصل معنا')}</h2>
 <p class="lead">${esc(site.contact_lead || '')}</p>
 <div class="phones"><a href="tel:${esc(tel)}" aria-label="اتصال هاتفي">${ICON_PHONE}<span class="lbl">اتصال</span><span class="num">${esc(site.phone_display)}</span></a><a class="wa" href="${esc(waLink)}" aria-label="واتساب">${ICON_WA}<span class="lbl">واتساب</span><span class="num">${esc(site.phone_display)}</span></a></div>
