@@ -4,6 +4,12 @@ import { join } from 'node:path';
 
 const root = process.cwd();
 const site = JSON.parse(readFileSync(join(root, 'content/site.json'), 'utf8'));
+// معرض الأعمال: العناصر اللي بتتضاف من صفحة /add/ بتيجي من content/gallery.json
+let gallery = [];
+try {
+ const gf = join(root, 'content/gallery.json');
+ if (existsSync(gf)) { const g = JSON.parse(readFileSync(gf, 'utf8')); gallery = Array.isArray(g) ? g : (g.items || []); }
+} catch (e) { console.error('gallery.json: ' + e.message); }
 const FONTS = {
   ibm: { family: '"IBM Plex Sans Arabic"', href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap' },
   cairo: { family: 'Cairo', href: 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap' },
@@ -63,6 +69,7 @@ h2::before{content:"";position:absolute;top:0;right:0;width:40px;height:2px;back
 figure{position:relative;margin:0;aspect-ratio:4/3;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
 figure img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
 figure:hover img{transform:scale(1.025)}
+figure.vid video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
 figcaption{position:absolute;inset:auto 0 0 0;padding:30px 12px 11px;font-size:13.5px;font-weight:500;line-height:1.5;background:linear-gradient(transparent,rgba(6,11,20,.92))}
 .contact{border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#101B2B,#0C1524);padding:clamp(30px,4.6vw,50px) 22px;text-align:center}
 .contact h2{padding-top:0;margin:0 0 6px}
@@ -88,7 +95,14 @@ figcaption{position:absolute;inset:auto 0 0 0;padding:30px 12px 11px;font-size:1
 
 const stats = (site.stats || []).map(s => `<div class="stat"><b>${esc(s.value)}</b><small>${esc(s.label)}</small></div>`).join('');
 const services = (site.services || []).map(s => `<div>${esc(typeof s === 'string' ? s : s.name)}</div>`).join('');
-const works = (site.works || []).map(w => `<figure><img loading="lazy" src="${esc(w.image)}" width="640" height="480" alt="${esc(w.alt || w.caption || '')}"><figcaption>${esc(w.caption || w.alt || '')}</figcaption></figure>`).join('');
+const worksFromGallery = (gallery || []).map((w) => {
+ const cap = esc(w.caption || '');
+ const src = esc(w.src || '');
+ if (w.type === 'video') return `<figure class="vid"><video controls playsinline preload="metadata" src="${src}"></video><figcaption>${cap}</figcaption></figure>`;
+ return `<figure><img loading="lazy" src="${src}" width="640" height="480" alt="${cap}"><figcaption>${cap}</figcaption></figure>`;
+}).join('');
+const worksFromSite = (site.works || []).map(w => `<figure><img loading="lazy" src="${esc(w.image)}" width="640" height="480" alt="${esc(w.alt || w.caption || '')}"><figcaption>${esc(w.caption || w.alt || '')}</figcaption></figure>`).join('');
+const works = worksFromGallery || worksFromSite;
 const seo = site.seo || {};
 const desc = esc(seo.description || site.tagline || '');
 const ld = {
@@ -155,7 +169,7 @@ writeFileSync(join(dist, 'index.html'), html, 'utf8');
 
 const ASSETS = ['favicon.ico', 'apple-touch-icon.png', 'og-image.jpg', 'robots.txt', 'sitemap.xml'];
 for (const a of ASSETS) if (existsSync(join(root, a))) cpSync(join(root, a), join(dist, a));
-for (const dir of ['admin', 'images']) if (existsSync(join(root, dir))) cpSync(join(root, dir), join(dist, dir), { recursive: true });
+for (const dir of ['admin', 'images', 'add']) if (existsSync(join(root, dir))) cpSync(join(root, dir), join(dist, dir), { recursive: true });
 // الصور المرفوعة من لوحة التعديل بتتحفظ في images/uploads وتتنسخ تلقائيًا، وصور الأعمال القديمة في جذر الريبو
 for (const w of site.works || []) {
   const p = String(w.image || '').replace(/^\//, '');

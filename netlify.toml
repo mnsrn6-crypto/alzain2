@@ -1,6 +1,21 @@
 [build]
-  command = "node build.mjs"
-  publish = "dist"
+ command = "node build.mjs"
+ publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "22"
+ NODE_VERSION = "22"
+
+[functions]
+ directory = "netlify/functions"
+ node_bundler = "esbuild"
+
+# /api/add  ->  /.netlify/functions/add
+[[redirects]]
+ from = "/api/add"
+ to = "/.netlify/functions/add"
+ status = 200
+
+[[redirects]]
+ from = "/api/add/*"
+ to = "/.netlify/functions/add/:splat"
+ status = 200
