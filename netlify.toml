@@ -1,6 +1,20 @@
 [build]
-  command = "node build.mjs"
-  publish = "dist"
+ command = "node build.mjs"
+ publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "22"
+ NODE_VERSION = "22"
+
+[functions]
+ directory = "netlify/functions"
+
+# صفحة الإضافة: /add و /add/  ->  /add/page.html
+[[redirects]]
+ from = "/add"
+ to = "/add/page.html"
+ status = 200
+
+[[redirects]]
+ from = "/add/"
+ to = "/add/page.html"
+ status = 200
