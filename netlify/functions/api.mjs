@@ -119,6 +119,9 @@ export default async (req, context) => {
     });
   }
 
+  // ---- هل الزائر داخل بكلمة السر؟ (لإظهار زرار المسح)
+  if (path === '/session' && req.method === 'GET') return json({ ok: true, authed });
+
   if (!authed) return json({ ok: false, error: 'محتاج كلمة السر' }, 401);
 
   if (path === '/' && req.method === 'GET') return json({ ok: true, ready: true });
@@ -159,6 +162,21 @@ export default async (req, context) => {
     const item = { id, type: 'video', youtubeId: yt, caption, added: new Date().toISOString().slice(0, 10) };
     await writeItems([item].concat(items));
     return json({ ok: true, item });
+  }
+
+  // ---- مسح عنصر
+  if (path === '/delete' && req.method === 'POST') {
+    let body = {};
+    try { body = await req.json(); } catch (e) { return json({ ok: false, error: 'bad json' }, 400); }
+    const id = String(body.id || '');
+    const items = await readItems();
+    const item = items.find((x) => x.id === id);
+    if (!item) return json({ ok: false, error: 'العنصر مش موجود' }, 404);
+    if (item.type === 'image' && item.src && item.src.indexOf('/api/media/') === 0) {
+      try { await store().delete(decodeURIComponent(item.src.slice('/api/media/'.length))); } catch (e) {}
+    }
+    await writeItems(items.filter((x) => x.id !== id));
+    return json({ ok: true, deleted: id });
   }
 
   return json({ ok: false, error: 'unknown route' }, 404);
